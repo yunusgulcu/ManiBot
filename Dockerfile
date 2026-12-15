@@ -3,8 +3,8 @@
 # Must be >= 22.0.0: yt-dlp's EJS YouTube signature/n-challenge solver requires
 # a Node >= 22 runtime (or Deno). On Node 20 the solver fails and YouTube returns
 # only storyboard images, surfacing as "Requested format is not available".
-ARG NODE_VERSION=22.23.0
-FROM node:${NODE_VERSION}-slim as base
+ARG NODE_VERSION=22.24.0
+FROM node:${NODE_VERSION}-slim AS base
 
 LABEL fly_launch_runtime="Node.js"
 
@@ -14,7 +14,7 @@ ENV NODE_ENV="production"
 
 
 # Throw-away build stage to reduce size of final image
-FROM base as build
+FROM base AS build
 
 RUN apt-get update -qq && \
     apt-get install -y build-essential pkg-config python-is-python3
