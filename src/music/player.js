@@ -1175,6 +1175,7 @@ const ensureConnection = async (queue, voiceChannel) => {
       if (attempt === MAX_CONNECTION_ATTEMPTS) {
         throw new Error(
           `Failed to connect to voice (stuck at ${lastConnectionStatus}). Check bot Connect/Speak permission, avoid Stage channels, and ensure host network allows Discord voice UDP.`,
+          { cause: error },
         );
       }
     }
@@ -1210,6 +1211,7 @@ const resolveTracks = async (query, requestedBy) => {
         stderr,
       )
     ) {
+      // eslint-disable-next-line preserve-caught-error -- the yt-dlp error holds the member's query; keep it out of Sentry
       throw new Error("No YouTube results found for that query.");
     }
 
@@ -1221,6 +1223,7 @@ const resolveTracks = async (query, requestedBy) => {
         ? " If YouTube is blocking this host, set the YTDLP_COOKIES secret (see README)."
         : "";
 
+    // eslint-disable-next-line preserve-caught-error -- as above
     throw new Error(
       `Could not resolve that track.${cookieHint}${
         firstStderrLine ? ` ${firstStderrLine}` : ""

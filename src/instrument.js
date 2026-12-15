@@ -1,5 +1,5 @@
 // Loaded before anything else so Sentry can instrument the modules that follow.
-require("dotenv").config();
+require("dotenv").config({ quiet: true });
 const { format } = require("node:util");
 const Sentry = require("@sentry/node");
 const createDebug = require("debug");
