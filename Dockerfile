@@ -32,12 +32,16 @@ FROM base
 ARG YTDLP_VERSION=2026.03.17
 
 RUN apt-get update -qq && \
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y && \
     apt-get install -y --no-install-recommends curl ca-certificates ffmpeg && \
     curl -fSL "https://github.com/yt-dlp/yt-dlp/releases/download/${YTDLP_VERSION}/yt-dlp_linux" \
       -o /usr/local/bin/yt-dlp && \
     chmod a+rx /usr/local/bin/yt-dlp && \
     yt-dlp --version && \
     rm -rf /var/lib/apt/lists/*
+
+# The bot runs node directly; npm and corepack only add their own advisories.
+RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 
 # Deno is yt-dlp's recommended (sandboxed) runtime for solving YouTube's
 # signature/n-challenges. Preferring it keeps challenge-solving working
