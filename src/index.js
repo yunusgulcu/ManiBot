@@ -12,6 +12,7 @@ const Sentry = require("@sentry/node");
 const musicPlayer = require("./music/player");
 const { startYtDlpScheduledUpdates } = require("./music/ytDlpScheduler");
 const { announceDeploy } = require("./deployNotice");
+const upstash = require("./utils/upstash");
 
 dns.setDefaultResultOrder("ipv4first");
 
@@ -55,6 +56,19 @@ if (!process.env.FLY_APP_NAME) {
   client.once("clientReady", heartbeat);
   setInterval(heartbeat, HEARTBEAT_MINUTES * 60_000);
 }
+
+// Upstash archives a free database after weeks without a command, and a
+// settled bot reads only at start and writes only when something changes.
+setInterval(
+  () => {
+    if (upstash.isEnabled()) {
+      upstash
+        .runCommand(["PING"])
+        .catch((error) => debug("Upstash keep-alive failed", error));
+    }
+  },
+  24 * 60 * 60_000,
+);
 
 // A trace per message; otherwise the whole process shares one.
 const handleMessage = createMessageCreateHandler({ musicPlayer });
