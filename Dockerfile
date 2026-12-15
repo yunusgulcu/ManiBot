@@ -31,12 +31,16 @@ FROM base
 # to GitHub latest on each machine start when the version differs.
 ARG YTDLP_VERSION=2026.03.17
 
+# In a folder the node user owns, so yt-dlp -U works after the entrypoint drops root.
+ENV PATH="/opt/yt-dlp:${PATH}"
 RUN apt-get update -qq && \
     DEBIAN_FRONTEND=noninteractive apt-get upgrade -y && \
     apt-get install -y --no-install-recommends curl ca-certificates ffmpeg && \
+    mkdir /opt/yt-dlp && \
     curl -fSL "https://github.com/yt-dlp/yt-dlp/releases/download/${YTDLP_VERSION}/yt-dlp_linux" \
-      -o /usr/local/bin/yt-dlp && \
-    chmod a+rx /usr/local/bin/yt-dlp && \
+      -o /opt/yt-dlp/yt-dlp && \
+    chmod a+rx /opt/yt-dlp/yt-dlp && \
+    chown -R node:node /opt/yt-dlp && \
     yt-dlp --version && \
     rm -rf /var/lib/apt/lists/*
 
